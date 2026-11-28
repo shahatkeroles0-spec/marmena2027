@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة ماراثون صوم الميلاد 2027</title>
+  <title>ماراثون أفتشي ساركس ⲁϥϭⲓ ⲥⲁⲣⲍ • 2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -82,6 +82,114 @@
       padding: 20px;
       box-shadow: var(--shadow);
       margin-bottom: 18px;
+    }
+
+    /* الواجهة الأولى بصورة الكنيسة كخلفية وبطاقة داكنة أنيقة للنص */
+    .welcome-bg-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid rgba(212, 175, 92, 0.45);
+      box-shadow: 0 16px 38px rgba(17, 29, 46, 0.22);
+      padding: 24px 16px;
+      margin-bottom: 18px;
+      background:
+        linear-gradient(180deg, rgba(16, 28, 46, 0.25) 0%, rgba(16, 28, 46, 0.72) 48%, rgba(12, 21, 35, 0.92) 100%),
+        url("./church-bg.png") center top / cover no-repeat;
+    }
+
+    .welcome-spacer {
+      height: 150px;
+    }
+
+    .welcome-overlay-panel {
+      background: rgba(15, 26, 43, 0.86);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(218, 181, 96, 0.55);
+      border-radius: 20px;
+      padding: 22px 18px;
+      color: #f8f5ee;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .welcome-cross {
+      font-size: 1.9rem;
+      color: #e4be67;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .welcome-sub-badge {
+      display: inline-block;
+      color: #f2dfb1;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .welcome-main-title {
+      margin: 4px 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .coptic-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #e4be67;
+      margin: 4px 0 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .rules-box-dark {
+      text-align: right;
+      background: rgba(255, 255, 255, 0.05);
+      border-top: 1px solid rgba(218, 181, 96, 0.28);
+      border-bottom: 1px solid rgba(218, 181, 96, 0.28);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 12px 0 18px;
+    }
+
+    .rules-box-dark h3 {
+      margin: 0 0 10px;
+      color: #f7e4b5;
+      font-size: 1.04rem;
+    }
+
+    .rules-list-dark {
+      margin: 0;
+      padding-right: 20px;
+      color: #f4f1ea;
+      font-size: 0.94rem;
+    }
+
+    .rules-list-dark li {
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .rules-list-dark li:last-child {
+      margin-bottom: 0;
+    }
+
+    .btn-gold-enter {
+      background: linear-gradient(135deg, #d7b15b, #b68a34);
+      color: #132033;
+      font-weight: 800;
+      width: 100%;
+      max-width: 360px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn-gold-enter:hover:not(:disabled) {
+      filter: brightness(1.05);
     }
 
     .card-title {
@@ -303,15 +411,44 @@
   <div class="container">
     <header class="top-banner">
       <div class="cross-badge">ماراثون صوم الميلاد • 2027</div>
-      <h1>منصة امتحانات ماراثون صوم الميلاد</h1>
-      <p>مسابقة روحية ومعرفية متكاملة للطلاب والخدام</p>
+      <h1>ماراثون أفتشي ساركس <span dir="ltr">ⲁϥϭⲓ ⲥⲁⲣⲍ</span></h1>
+      <p>منصة امتحانات ماراثون صوم الميلاد 2027</p>
     </header>
 
     <div id="globalAlert" class="alert hidden"></div>
 
-    <!-- الشاشة الرئيسية -->
-    <section id="homeSection" class="card">
-      <h2 class="card-title">مرحبًا بك — اختر بوابة الدخول</h2>
+    <!-- الواجهة الأولى: صورة الكنيسة خلف النص والتنبيهات -->
+    <section id="welcomeSection" class="welcome-bg-card">
+      <div class="welcome-spacer"></div>
+      <div class="welcome-overlay-panel">
+        <div class="welcome-cross">♰</div>
+        <div class="welcome-sub-badge">ماراثون صوم الميلاد • 2027</div>
+        <h2 class="welcome-main-title">ماراثون أفتشي ساركس</h2>
+        <div class="coptic-title" dir="ltr">ⲁϥϭⲓ ⲥⲁⲣⲍ</div>
+
+        <div class="rules-box-dark">
+          <h3>⚠️ تنبيهات وتعليمات هامة قبل بدء الامتحان:</h3>
+          <ol class="rules-list-dark">
+            <li>ممنوع الخروج من صفحة الامتحان أو إغلاقها بعد البدء حتى يتم تسليم إجاباتك.</li>
+            <li>لكل طالب محاولة واحدة فقط في كل امتحان؛ بعد التسليم لا يمكن إعادة الامتحان مرة أخرى.</li>
+            <li>التزم بالوقت المحدد للامتحان؛ عند انتهاء العداد التنازلي يتم تسليم الإجابات تلقائيًا.</li>
+            <li>تأكد من كتابة اسمك بشكل صحيح وواضح عند الدخول لأن النتيجة تُسجَّل به.</li>
+            <li>تأكد من استقرار اتصال الإنترنت قبل الضغط على «بدء الامتحان».</li>
+          </ol>
+        </div>
+
+        <button type="button" id="enterPlatformBtn" class="btn-gold-enter">
+          فهمت التعليمات • دخول المنصة
+        </button>
+      </div>
+    </section>
+
+    <!-- الشاشة الرئيسية: بوابة الدخول -->
+    <section id="homeSection" class="card hidden">
+      <h2 class="card-title">
+        <span>اختر بوابة الدخول</span>
+        <button type="button" id="backToWelcomeBtn" class="btn-outline btn-sm">عرض التنبيهات</button>
+      </h2>
       <div class="entry-grid">
         <div class="entry-box">
           <h3>دخول الطالب</h3>
@@ -374,7 +511,7 @@
     <section id="adminSection" class="hidden">
       <div class="card between">
         <div>
-          <strong>لوحة تحكم المسؤول</strong> — <span class="muted">إدارة ماراثون صوم الميلاد 2027</span>
+          <strong>لوحة تحكم المسؤول</strong> — <span class="muted">ماراثون أفتشي ساركس 2027</span>
         </div>
         <button type="button" id="adminLogoutBtn" class="btn-outline btn-sm">تسجيل خروج المسؤول</button>
       </div>
@@ -488,6 +625,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    let hasSeenWelcome = sessionStorage.getItem("marathon_welcome_seen") === "true";
     let currentStudent = sessionStorage.getItem("marathon_student") || "";
     let isAdminLoggedIn = sessionStorage.getItem("marathon_admin") === "true";
     let cachedExams = [];
@@ -554,6 +692,7 @@
     }
 
     function switchView() {
+      el("welcomeSection").classList.add("hidden");
       el("homeSection").classList.add("hidden");
       el("studentSection").classList.add("hidden");
       el("adminSection").classList.add("hidden");
@@ -565,10 +704,24 @@
         el("studentSection").classList.remove("hidden");
         el("currentStudentName").textContent = currentStudent;
         loadStudentExams();
+      } else if (!hasSeenWelcome) {
+        el("welcomeSection").classList.remove("hidden");
       } else {
         el("homeSection").classList.remove("hidden");
       }
     }
+
+    el("enterPlatformBtn").addEventListener("click", () => {
+      hasSeenWelcome = true;
+      sessionStorage.setItem("marathon_welcome_seen", "true");
+      switchView();
+    });
+
+    el("backToWelcomeBtn").addEventListener("click", () => {
+      hasSeenWelcome = false;
+      sessionStorage.removeItem("marathon_welcome_seen");
+      switchView();
+    });
 
     el("studentLoginBtn").addEventListener("click", async () => {
       const name = el("studentNameInput").value.trim();
@@ -1331,7 +1484,8 @@
         ].join(","))
       ];
 
-      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["﻿" + csvLines.join("
+")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
