@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة ماراثون صوم الميلاد 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #ffffff;
+      --primary: #274c77;
+      --primary-dark: #1b3656;
+      --accent: #b08939;
+      --accent-soft: #f7efe0;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #e3ddd0;
+      --success: #1f6f50;
+      --danger: #a62626;
+      --shadow: 0 8px 24px rgba(39, 76, 119, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(180deg, #efe9dc 0%, var(--bg) 220px);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    header.top-banner {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      border-bottom: 4px solid var(--accent);
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    header.top-banner .cross-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #f9e7be;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    header.top-banner h1 {
+      margin: 4px 0 6px;
+      font-size: 1.65rem;
+      font-weight: 800;
+    }
+
+    header.top-banner p {
+      margin: 0;
+      color: #e8eef5;
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .entry-box {
+      border: 1px solid var(--border);
+      background: #fcfbf8;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .entry-box h3 {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cfd6df;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.96rem;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(39, 76, 119, 0.12);
+    }
+
+    button {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.18s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .flex-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .badge-open { background: #e3f5ec; color: var(--success); }
+    .badge-closed { background: #fdeaea; color: var(--danger); }
+    .badge-upcoming { background: var(--accent-soft); color: #876319; }
+    .badge-done { background: #e8eef5; color: var(--primary-dark); }
+
+    .exam-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+
+    .question-box {
+      border: 1px solid var(--border);
+      background: #fcfbf8;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e2e7ee;
+      border-radius: 10px;
+      background: #fff;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .option-row input { margin: 0; width: auto; }
+
+    .timer-pill {
+      background: #fff3cd;
+      border: 1px solid #f0c36d;
+      color: #6d4c00;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .alert-info { background: #e8eef5; color: var(--primary-dark); }
+    .alert-error { background: #fdeaea; color: var(--danger); }
+    .alert-success { background: #e3f5ec; color: var(--success); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: right;
+    }
+
+    th {
+      background: #f3efe6;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .q-builder-item {
+      border: 1px dashed #b9c4d2;
+      background: #f9fafc;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top-banner">
+      <div class="cross-badge">ماراثون صوم الميلاد • 2027</div>
+      <h1>منصة امتحانات ماراثون صوم الميلاد</h1>
+      <p>مسابقة روحية ومعرفية متكاملة للطلاب والخدام</p>
+    </header>
+
+    <div id="globalAlert" class="alert hidden"></div>
+
+    <!-- الشاشة الرئيسية: دخول الطالب أو المسؤول -->
+    <section id="homeSection" class="card">
+      <h2 class="card-title">مرحبًا بك — اختر بوابة الدخول</h2>
+      <div class="entry-grid">
+        <div class="entry-box">
+          <h3>دخول الطالب</h3>
+          <p class="muted">ادخل باسمك الثلاثي فقط دون الحاجة إلى بريد إلكتروني.</p>
+          <label for="studentNameInput">اسم الطالب</label>
+          <input type="text" id="studentNameInput" placeholder="مثال: مينا جرجس" />
+          <button id="studentLoginBtn" class="btn-primary" style="width:100%;">دخول إلى الامتحانات</button>
+        </div>
+
+        <div class="entry-box">
+          <h3>دخول المسؤول</h3>
+          <p class="muted">إدارة الامتحانات الأسبوعية، الأسئلة، المواعيد، والنتائج.</p>
+          <label for="adminPassInput">كلمة مرور المسؤول</label>
+          <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور" />
+          <button id="adminLoginBtn" class="btn-accent" style="width:100%;">دخول لوحة التحكم</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- واجهة الطالب -->
+    <section id="studentSection" class="hidden">
+      <div class="card between">
+        <div>
+          <strong>الطالب:</strong> <span id="currentStudentName"></span>
+        </div>
+        <button id="studentLogoutBtn" class="btn-outline btn-sm">خروج</button>
+      </div>
+
+      <div id="studentExamsCard" class="card">
+        <h2 class="card-title">
+          <span>الامتحانات المتاحة</span>
+          <button id="refreshExamsBtn" class="btn-outline btn-sm">تحديث القائمة</button>
+        </h2>
+        <div id="studentExamsList">جاري تحميل الامتحانات...</div>
+      </div>
+
+      <div id="examTakingCard" class="card hidden">
+        <div class="between" style="margin-bottom:14px;">
+          <div>
+            <h2 id="activeExamTitle" style="margin:0; color:var(--primary-dark);"></h2>
+            <div id="activeExamMeta" class="muted"></div>
+          </div>
+          <div class="timer-pill">الوقت المتبقي: <span id="timerDisplay">00:00</span></div>
+        </div>
+        <div id="questionsContainer"></div>
+        <div class="flex-row" style="margin-top:16px;">
+          <button id="submitExamBtn" class="btn-success">تسليم الإجابات</button>
+          <button id="cancelExamBtn" class="btn-outline">رجوع للقائمة</button>
+        </div>
+      </div>
+
+      <div id="studentResultCard" class="card hidden">
+        <h2 class="card-title">نتيجة الامتحان</h2>
+        <div id="studentResultContent"></div>
+        <button id="backToExamsFromResultBtn" class="btn-primary" style="margin-top:12px;">العودة للامتحانات</button>
+      </div>
+    </section>
+
+    <!-- لوحة تحكم المسؤول -->
+    <section id="adminSection" class="hidden">
+      <div class="card between">
+        <div>
+          <strong>لوحة تحكم المسؤول</strong> — <span class="muted">إدارة ماراثون صوم الميلاد 2027</span>
+        </div>
+        <button id="adminLogoutBtn" class="btn-outline btn-sm">تسجيل خروج المسؤول</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span id="formHeading">إضافة امتحان جديد</span>
+          <button id="resetFormBtn" class="btn-outline btn-sm hidden">إلغاء التعديل</button>
+        </h2>
+
+        <input type="hidden" id="editingExamId" />
+
+        <div class="entry-grid">
+          <div>
+            <label for="examTitle">اسم الامتحان</label>
+            <input type="text" id="examTitle" placeholder="مثال: امتحان الأسبوع الأول - سفر إشعياء" />
+          </div>
+          <div>
+            <label for="examDuration">مدة الامتحان (بالدقائق)</label>
+            <input type="number" id="examDuration" min="1" value="15" />
+          </div>
+        </div>
+
+        <div class="entry-grid">
+          <div>
+            <label for="examStart">موعد فتح الامتحان</label>
+            <input type="datetime-local" id="examStart" />
+          </div>
+          <div>
+            <label for="examEnd">موعد غلق الامتحان</label>
+            <input type="datetime-local" id="examEnd" />
+          </div>
+        </div>
+
+        <div class="entry-grid">
+          <div>
+            <label for="examActive">حالة الامتحان</label>
+            <select id="examActive">
+              <option value="true">مفعل (متاح حسب الموعد)</option>
+              <option value="false">متوقف (غير متاح للطلاب)</option>
+            </select>
+          </div>
+          <div>
+            <label for="showResultMode">إظهار النتيجة للطالب</label>
+            <select id="showResultMode">
+              <option value="after_submit">مباشرة بعد التسليم</option>
+              <option value="after_end">بعد انتهاء موعد غلق الامتحان</option>
+              <option value="hidden">مخفية (يطلع عليها المسؤول فقط)</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 style="margin:14px 0 8px; color:var(--primary-dark);">الأسئلة والاختيارات</h3>
+        <div id="questionsBuilder"></div>
+        <button type="button" id="addQuestionBtn" class="btn-outline btn-sm" style="margin-bottom:16px;">+ إضافة سؤال جديد</button>
+
+        <div>
+          <button id="saveExamBtn" class="btn-primary">حفظ الامتحان في قاعدة البيانات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">الامتحانات المسجلة</h2>
+        <div id="adminExamsList">جاري التحميل...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>نتائج الطلاب والمحاولات</span>
+          <div class="flex-row">
+            <select id="filterExamSelect" style="margin:0; width:auto; min-width:200px;">
+              <option value="ALL">كل الامتحانات</option>
+            </select>
+            <button id="exportExcelBtn" class="btn-success btn-sm">تصدير إلى Excel</button>
+          </div>
+        </div>
+        <div id="adminSubmissionsTable" class="table-wrap">جاري التحميل...</div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // بيانات الربط الخاصة بمشروع marmena2027
+    const firebaseConfig = {
+      apiKey: "AIzaSyDiojT1dPLJwJIY4PLME1HgbTIP-naLVDY",
+      authDomain: "marmena2027.firebaseapp.com",
+      projectId: "marmena2027",
+      storageBucket: "marmena2027.firebasestorage.app",
+      messagingSenderId: "327407318047",
+      appId: "1:327407318047:web:df2662413b957aa232112a",
+      measurementId: "G-1D1144RS2L"
+    };
+
+    // غيّر كلمة المرور التالية إلى الكلمة التي تريدها للوحة تحكم المسؤول
+    const DEFAULT_ADMIN_PASSWORD = "Admin2027#Marathon";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentStudent = sessionStorage.getItem("marathon_student") || "";
+    let isAdminLoggedIn = sessionStorage.getItem("marathon_admin") === "true";
+    let cachedExams = [];
+    let cachedSubmissions = [];
+    let activeExam = null;
+    let timerInterval = null;
+    let remainingSeconds = 0;
+
+    const el = (id) => document.getElementById(id);
+
+    function showAlert(msg, type = "info") {
+      const box = el("globalAlert");
+      box.textContent = msg;
+      box.className = `alert alert-${type}`;
+      setTimeout(() => {
+        box.className = "alert hidden";
+      }, 4500);
+    }
+
+    function normalizeStudentKey(name) {
+      return name.trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return "غير محدد";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      if (isNaN(d.getTime())) return "غير محدد";
+      return d.toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function toInputDateTime(ts) {
+      if (!ts) return "";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      if (isNaN(d.getTime())) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function getExamStatus(exam) {
+      const now = Date.now();
+      const start = exam.startAt ? new Date(exam.startAt).getTime() : null;
+      const end = exam.endAt ? new Date(exam.endAt).getTime() : null;
+
+      if (exam.active === false) {
+        return { label: "متوقف", cls: "badge-closed", canTake: false, reason: "أوقف المسؤول هذا الامتحان حاليًا." };
+      }
+      if (start && now < start) {
+        return { label: "لم يبدأ بعد", cls: "badge-upcoming", canTake: false, reason: `يبدأ في: ${formatDateTime(start)}` };
+      }
+      if (end && now > end) {
+        return { label: "انتهى الموعد", cls: "badge-closed", canTake: false, reason: `انتهى في: ${formatDateTime(end)}` };
+      }
+      return { label: "متاح الآن", cls: "badge-open", canTake: true, reason: "" };
+    }
+
+    function switchView() {
+      el("homeSection").classList.add("hidden");
+      el("studentSection").classList.add("hidden");
+      el("adminSection").classList.add("hidden");
+
+      if (isAdminLoggedIn) {
+        el("adminSection").classList.remove("hidden");
+        loadAdminData();
+      } else if (currentStudent) {
+        el("studentSection").classList.remove("hidden");
+        el("currentStudentName").textContent = currentStudent;
+        loadStudentExams();
+      } else {
+        el("homeSection").classList.remove("hidden");
+      }
+    }
+
+    // دخول الطالب بالاسم فقط
+    el("studentLoginBtn").addEventListener("click", async () => {
+      const name = el("studentNameInput").value.trim();
+      if (name.length < 2) {
+        showAlert("من فضلك اكتب اسم الطالب بشكل صحيح.", "error");
+        return;
+      }
+      currentStudent = name;
+      sessionStorage.setItem("marathon_student", currentStudent);
+      await setDoc(doc(db, "students", normalizeStudentKey(name)), {
+        name,
+        lastSeenAt: serverTimestamp()
+      }, { merge: true });
+      switchView();
+    });
+
+    el("studentLogoutBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      currentStudent = "";
+      activeExam = null;
+      sessionStorage.removeItem("marathon_student");
+      el("examTakingCard").classList.add("hidden");
+      el("studentResultCard").classList.add("hidden");
+      el("studentExamsCard").classList.remove("hidden");
+      switchView();
+    });
+
+    // دخول المسؤول
+    el("adminLoginBtn").addEventListener("click", async () => {
+      const entered = el("adminPassInput").value;
+      if (!entered) {
+        showAlert("أدخل كلمة مرور المسؤول أولًا.", "error");
+        return;
+      }
+      let validPassword = DEFAULT_ADMIN_PASSWORD;
+      try {
+        const snap = await getDoc(doc(db, "settings", "admin"));
+        if (snap.exists() && snap.data().password) {
+          validPassword = snap.data().password;
+        } else {
+          await setDoc(doc(db, "settings", "admin"), { password: DEFAULT_ADMIN_PASSWORD }, { merge: true });
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+
+      if (entered === validPassword) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem("marathon_admin", "true");
+        el("adminPassInput").value = "";
+        switchView();
+      } else {
+        showAlert("كلمة مرور المسؤول غير صحيحة.", "error");
+      }
+    });
+
+    el("adminLogoutBtn").addEventListener("click", () => {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem("marathon_admin");
+      switchView();
+    });
+
+    // تحميل امتحانات الطالب
+    async function loadStudentExams() {
+      const listEl = el("studentExamsList");
+      listEl.innerHTML = "جاري تحميل الامتحانات...";
+      try {
+        const examsSnap = await getDocs(collection(db, "exams"));
+        const exams = examsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        const subQuery = query(
+          collection(db, "submissions"),
+          where("studentKey", "==", normalizeStudentKey(currentStudent))
+        );
+        const subSnap = await getDocs(subQuery);
+        const mySubs = {};
+        subSnap.docs.forEach((d) => {
+          mySubs[d.data().examId] = { id: d.id, ...d.data() };
+        });
+
+        if (!exams.length) {
+          listEl.innerHTML = `<p class="muted">لا توجد امتحانات مضافة حتى الآن.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = "";
+        exams.forEach((exam) => {
+          const st = getExamStatus(exam);
+          const existingSub = mySubs[exam.id];
+          const div = document.createElement("div");
+          div.className = "exam-item";
+
+          let actionHtml = "";
+          if (existingSub) {
+           
