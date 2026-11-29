@@ -1199,16 +1199,17 @@ from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
   const studentKey = `${role}__${normalizeStudentKey(name)}`;
 
-  if (!auth.currentUser) {
-  await signInAnonymously(auth);
-}
-
-const deviceId = auth.currentUser.uid;
-
-  const deviceRef = doc(db, "deviceBindings", deviceId);
-  const studentRef = doc(db, "students", studentKey);
-
   try {
+    // تسجيل الدخول المجهول
+    if (!auth.currentUser) {
+      await signInAnonymously(auth);
+    }
+
+    const deviceId = auth.currentUser.uid;
+
+    const deviceRef = doc(db, "deviceBindings", deviceId);
+    const studentRef = doc(db, "students", studentKey);
+
     await runTransaction(db, async (transaction) => {
       const deviceSnap = await transaction.get(deviceRef);
 
@@ -1243,7 +1244,7 @@ const deviceId = auth.currentUser.uid;
     switchView();
 
   } catch (e) {
-    console.error(e);
+    console.error("Login Error:", e);
 
     if (e.message === "DEVICE_ALREADY_BOUND") {
       showAlert(
@@ -1258,6 +1259,8 @@ const deviceId = auth.currentUser.uid;
     }
   }
     }
+  
+    
     el("khoddamLoginBtn").addEventListener("click", () => loginByRole("khoddam", "khoddamNameInput"));
     el("e3dadLoginBtn").addEventListener("click", () => loginByRole("e3dad", "e3dadNameInput"));
 
