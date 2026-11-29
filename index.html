@@ -1188,27 +1188,75 @@
     });
 
     async function loginByRole(role, inputId) {
-      const name = el(inputId).value.trim();
-      if (name.length < 2) {
-        showAlert("من فضلك اكتب الاسم بشكل صحيح.", "error");
-        return;
-      }
-      currentStudent = name;
-      currentRole = role;
-      sessionStorage.setItem("marathon_student", currentStudent);
-      sessionStorage.setItem("marathon_role", currentRole);
-      try {
-        await setDoc(doc(db, "students", `${role}__${normalizeStudentKey(name)}`), {
-          name,
-          role,
-          lastSeenAt: serverTimestamp()
-        }, { merge: true });
-      } catch (e) {
-        console.warn("Student log error:", e);
-      }
-      switchView();
-    }
+  const name = el(inputId).value.trim();
 
+  if (name.length < 2) {
+    showAlert("من فضلك اكتب الاسم بشكل صحيح.", "error");
+    return;
+  }
+
+  const studentKey = `${role}__${normalizeStudentKey(name)}`;
+
+  let deviceId = localStorage.getItem("marathon_device_id");
+
+  if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    localStorage.setItem("marathon_device_id", deviceId);
+  }
+
+  const deviceRef = doc(db, "deviceBindings", deviceId);
+  const studentRef = doc(db, "students", studentKey);
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const deviceSnap = await transaction.get(deviceRef);
+
+      if (deviceSnap.exists()) {
+        const savedStudent = deviceSnap.data().studentKey;
+
+        if (savedStudent !== studentKey) {
+          throw new Error("DEVICE_ALREADY_BOUND");
+        }
+      } else {
+        transaction.set(deviceRef, {
+          studentKey,
+          studentName: name,
+          role,
+          createdAt: serverTimestamp()
+        });
+      }
+
+      transaction.set(studentRef, {
+        name,
+        role,
+        lastSeenAt: serverTimestamp()
+      }, { merge: true });
+    });
+
+    currentStudent = name;
+    currentRole = role;
+
+    sessionStorage.setItem("marathon_student", name);
+    sessionStorage.setItem("marathon_role", role);
+
+    switchView();
+
+  } catch (e) {
+    console.error(e);
+
+    if (e.message === "DEVICE_ALREADY_BOUND") {
+      showAlert(
+        "هذا الجهاز مرتبط بطالب آخر، ولا يمكن الدخول باسم مختلف.",
+        "error"
+      );
+    } else {
+      showAlert(
+        "تعذر تسجيل الدخول. حاول مرة أخرى.",
+        "error"
+      );
+    }
+  }
+    }
     el("khoddamLoginBtn").addEventListener("click", () => loginByRole("khoddam", "khoddamNameInput"));
     el("e3dadLoginBtn").addEventListener("click", () => loginByRole("e3dad", "e3dadNameInput"));
 
