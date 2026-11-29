@@ -1199,12 +1199,11 @@ from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
   const studentKey = `${role}__${normalizeStudentKey(name)}`;
 
-  let deviceId = localStorage.getItem("marathon_device_id");
+  if (!auth.currentUser) {
+  await signInAnonymously(auth);
+}
 
-  if (!deviceId) {
-    deviceId = crypto.randomUUID();
-    localStorage.setItem("marathon_device_id", deviceId);
-  }
+const deviceId = auth.currentUser.uid;
 
   const deviceRef = doc(db, "deviceBindings", deviceId);
   const studentRef = doc(db, "students", studentKey);
