@@ -1222,16 +1222,16 @@ from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         }
       } else {
         transaction.set(deviceRef, {
-          studentKey,
+          studentKey: studentKey,
           studentName: name,
-          role,
+          role: role,
           createdAt: serverTimestamp()
         });
       }
 
       transaction.set(studentRef, {
-        name,
-        role,
+        name: name,
+        role: role,
         lastSeenAt: serverTimestamp()
       }, { merge: true });
     });
@@ -1259,7 +1259,7 @@ from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
       );
     }
   }
-          }
+    }
   
     
     el("khoddamLoginBtn").addEventListener("click", () => loginByRole("khoddam", "khoddamNameInput"));
