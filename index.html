@@ -985,9 +985,17 @@
     </section>
   </div>
 
-  <script type="module">
+<script type="module">
+  
+    // تشغيل Firebase
+    import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+    // تسجيل الدخول
     import { getAuth, signInAnonymously }
-from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    // قاعدة البيانات
     import {
       getFirestore,
       collection,
@@ -1002,8 +1010,8 @@ from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
       where,
       serverTimestamp,
       runTransaction
-    } 
-      from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    }
+    from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDiojT1dPLJwJIY4PLME1HgbTIP-naLVDY",
@@ -1041,6 +1049,7 @@ from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
       const img = el("churchBgImg");
       const frame = el("churchImageFrame");
       if (!img || !frame) return;
+
       const candidates = [
         "./church-bg.png",
         "church-bg.png",
@@ -1049,7 +1058,9 @@ from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         "./church-bg.jpeg",
         "./church-bg.webp"
       ];
+
       let idx = 0;
+
       img.addEventListener("error", () => {
         idx++;
         if (idx < candidates.length) {
