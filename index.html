@@ -120,60 +120,69 @@
       background-repeat: no-repeat;
     }
 
-    .welcome-church-frame {
-      width: 100%;
-      max-width: 440px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 2px solid rgba(243, 220, 141, 0.75);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-      background: rgba(15, 27, 45, 0.55);
-    }
+    
+.welcome-church-frame {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto 14px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid rgba(243, 220, 141, 0.85);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5),
+              0 0 16px rgba(212, 175, 55, 0.18);
+  background: rgba(15, 27, 45, 0.55);
+}
 
-    .welcome-church-frame img {
-      display: block;
-      width: 100%;
-      max-height: 250px;
-      object-fit: cover;
-      object-position: center top;
-    }
+.welcome-church-frame img {
+  display: block;
+  width: 100%;
+  max-height: 270px;
+  object-fit: cover;
+  object-position: center top;
+}
 
-    .welcome-overlay-panel {
-      background: linear-gradient(180deg, rgba(16, 29, 48, 0.90) 0%, rgba(11, 20, 34, 0.95) 100%);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 2px solid var(--gold);
-      border-radius: 22px;
-      padding: 22px 18px;
-      color: #f8f5ee;
-      text-align: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(243, 220, 141, 0.25);
-    }
+.welcome-overlay-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 29, 48, 0.90) 0%,
+    rgba(11, 20, 34, 0.96) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  padding: 24px 18px;
+  color: #f8f5ee;
+  text-align: center;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(243, 220, 141, 0.3);
+}
 
-    .welcome-cross {
-      font-size: 2rem;
-      color: var(--gold-light);
-      line-height: 1.2;
-      margin-bottom: 4px;
-      text-shadow: 0 0 14px rgba(212, 175, 55, 0.55);
-    }
+.welcome-cross {
+  font-size: 2.2rem;
+  color: var(--gold-light);
+  line-height: 1.2;
+  margin-bottom: 6px;
+  text-shadow: 0 0 16px rgba(212, 175, 55, 0.65);
+}
 
-    .welcome-sub-badge {
-      display: inline-block;
-      color: var(--gold-light);
-      font-weight: 800;
-      font-size: 0.94rem;
-      margin-bottom: 6px;
-    }
+.welcome-sub-badge {
+  display: inline-block;
+  color: var(--gold-light);
+  font-weight: 800;
+  font-size: 0.96rem;
+  margin-bottom: 8px;
+}
 
-    .welcome-main-title {
-      margin: 4px 0;
-      font-size: 1.5rem;
-      font-weight: 900;
-      color: #ffffff;
-    }
-
+.welcome-main-title {
+  margin: 6px 0;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+    
     .coptic-title {
       font-size: 1.45rem;
       font-weight: 800;
