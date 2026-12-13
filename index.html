@@ -1288,15 +1288,14 @@
           lastSeenAt: serverTimestamp()
         }, { merge: true });
 
-        switchView();
-      } catch (e) {
-        console.error("Device binding/login error:", e);
-        showAlert("تعذر تأكيد ربط الجهاز. تأكد من تفعيل تسجيل الدخول المجهول وقواعد Firestore ثم حاول مرة أخرى.", "error");
-      } finally {
-        buttons.forEach((button) => button.disabled = false);
+      switchView();
+} catch (e) {
+  console.error("Device binding/login error:", e);
+  showAlert("خطأ الدخول: " + (e.code || "بدون كود") + " — " + (e.message || e), "error");
+} finally {
+  buttons.forEach((button) => button.disabled = false);
       }
-    }
-
+      
     el("khoddamLoginBtn").addEventListener("click", () => loginByRole("khoddam", "khoddamNameInput"));
     el("e3dadLoginBtn").addEventListener("click", () => loginByRole("e3dad", "e3dadNameInput"));
 
