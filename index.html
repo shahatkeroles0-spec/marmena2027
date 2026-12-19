@@ -1600,17 +1600,18 @@
     }
 
     function startExam(exam) {
-      if (!exam.questions || !exam.questions.length) {
-        showAlert("هذا الامتحان لا يحتوي على أسئلة بعد.", "error");
-        return;
-      }
+  if (!exam.questions || !exam.questions.length) {
+    showAlert("هذا الامتحان لا يحتوي على أسئلة بعد.", "error");
+    return;
+  }
 
-      activeExam = exam;
-      isSubmitting = false;
-      el("studentExamsCard").classList.add("hidden");
-      el("studentResultCard").classList.add("hidden");
-      el("examTakingCard").classList.remove("hidden");
+  activeExam = exam;
+  isSubmitting = false;
+  el("submitExamBtn").disabled = false;
 
+  el("studentExamsCard").classList.add("hidden");
+  el("studentResultCard").classList.add("hidden");
+  el("examTakingCard").classList.remove("hidden");
       const wLabel = getWeekLabel(exam);
       el("activeExamTitle").textContent = `${wLabel}: ${exam.title}`;
       el("activeExamMeta").textContent = `القسم: ${getGroupArabicName(currentRole)} • عدد الأسئلة: ${exam.questions.length}`;
