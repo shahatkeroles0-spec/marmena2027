@@ -1332,6 +1332,21 @@
       return { label: "متاح الآن", cls: "badge-open", canTake: true, reason: "" };
     }
 
+    // تطبيع الترتيب مع التعادل: نفس الدرجة = نفس المركز + علامة مكرر
+    function withTieRanks(list) {
+      const arr = [...(list || [])].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      return arr.map((entry, idx) => {
+        let rank = idx + 1;
+        for (let i = idx - 1; i >= 0; i -= 1) {
+          if ((Number(arr[i].score) || 0) === (Number(entry.score) || 0)) { rank = i + 1; break; }
+        }
+        return { ...entry, rank };
+      }).map((entry, idx, all) => ({
+        ...entry,
+        tied: all.some((other, i) => i !== idx && (Number(other.score) || 0) === (Number(entry.score) || 0))
+      }));
+    }
+
     // حساب أفضل 3 طلاب لأسبوع محدد مع كسر التعادل بالأسبق تسليمًا
     function computeTopThreeFromList(subsList) {
       const sorted = [...subsList].sort((a, b) => {
@@ -1347,16 +1362,7 @@
         maxScore: Number(s.autoMaxScore ?? s.totalMaxScore ?? 0)
       }));
       // ترتيب بالتعادل: نفس الدرجة = نفس المركز
-      return top.map((entry, idx) => {
-        let rank = idx + 1;
-        for (let i = idx - 1; i >= 0; i -= 1) {
-          if (top[i].score === entry.score) { rank = i + 1; break; }
-        }
-        return { ...entry, rank };
-      }).map((entry, idx, arr) => ({
-        ...entry,
-        tied: arr.some((other, i) => i !== idx && other.score === entry.score)
-      }));
+      return withTieRanks(top);
     }
 
 
@@ -1653,17 +1659,7 @@
       const medals = ["🥇", "🥈", "🥉"];
       const rankTitles = ["المركز الأول", "المركز الثاني", "المركز الثالث"];
 
-      const sortedTop = [...(lb.topThree || [])]
-        .sort((a, b) => (Number(a.rank) || 99) - (Number(b.rank) || 99))
-        .slice(0, 3)
-        .map((entry, idx, arr) => {
-          let rank = idx + 1;
-          for (let i = idx - 1; i >= 0; i -= 1) {
-            if ((Number(arr[i].score) || 0) === (Number(entry.score) || 0)) { rank = i + 1; break; }
-          }
-          const tied = arr.some((other, i) => i !== idx && (Number(other.score) || 0) === (Number(entry.score) || 0));
-          return { ...entry, rank, tied };
-        });
+      const sortedTop = withTieRanks((lb.topThree || []).slice(0, 3));
 
       lbList.innerHTML = sortedTop.map((entry, idx) => {
         const rankNum = Number(entry.rank) || (idx + 1);
@@ -2348,7 +2344,7 @@
 
       const examSubs = cachedSubmissions.filter((s) => s.examId === examId && s.deleted !== true && (s.targetGroup || "khoddam") === selectedGroup);
       const top3 = existingLb && Array.isArray(existingLb.topThree) && existingLb.topThree.length
-        ? existingLb.topThree
+        ? withTieRanks(existingLb.topThree)
         : computeTopThreeFromList(examSubs);
 
       if (!top3.length) {
