@@ -1227,6 +1227,46 @@
       startExam(exam);
     }
 
+    // ===== لينك امتحان مباشر: ?exam=<examId> =====
+    const TARGET_EXAM_ID = new URLSearchParams(location.search).get("exam") || "";
+    let targetExamHandled = false;
+
+    function examShareLink(examId) {
+      return location.origin + location.pathname + "?exam=" + encodeURIComponent(examId);
+    }
+
+    async function handleTargetExam(exams, mySubs, lockedExamIds) {
+      if (!TARGET_EXAM_ID || targetExamHandled) return;
+      targetExamHandled = true;
+      const listEl = el("studentExamsList");
+      const exam = exams.find((e) => e.id === TARGET_EXAM_ID);
+      if (!exam) {
+        const msg = "الامتحان المطلوب غير موجود أو غير متاح لاجتماعك. اختار امتحان من القائمة.";
+        showAlert(msg, "error");
+        if (listEl) {
+          const p = document.createElement("p");
+          p.className = "alert alert-error";
+          p.textContent = msg;
+          listEl.prepend(p);
+        }
+        return;
+      }
+      if (mySubs[exam.id]) {
+        showAlert("انت قدّمت الامتحان ده قبل كده.", "info");
+        return;
+      }
+      if (lockedExamIds.has(exam.id)) {
+        showAlert("انت قدّمت الامتحان ده من الجهاز ده قبل كده.", "error");
+        return;
+      }
+      const st = getExamStatus(exam, currentRole);
+      if (!st.canTake) {
+        showAlert(st.reason || "الامتحان غير متاح الآن.", "error");
+        return;
+      }
+      await startExamForDevice(exam);
+    }
+
     function formatDateTime(ts) {
       if (!ts) return "غير محدد";
       const d = ts.toDate ? ts.toDate() : new Date(ts);
@@ -1612,6 +1652,7 @@
 
         if (!exams.length) {
           listEl.innerHTML = `<p class="muted">لا توجد امتحانات مضافة لقسم (${escapeHtml(getGroupArabicName(currentRole))}) حتى الآن.</p>`;
+          handleTargetExam(exams, mySubs, lockedExamIds);
           return;
         }
 
@@ -1675,6 +1716,7 @@
 
           listEl.appendChild(div);
         });
+        handleTargetExam(exams, mySubs, lockedExamIds);
       } catch (err) {
         console.error(err);
         listEl.innerHTML = `<p class="alert alert-error">حدث خطأ أثناء تحميل الامتحانات. تأكد من قواعد Firestore.</p>`;
@@ -2362,6 +2404,8 @@
                 المدة: ${durationText} • الأسئلة: ${(exam.questions || []).length}
                 <br>الخدام: ${exam.groupEnabled && exam.groupEnabled.khoddam === false ? "مغلق" : `${escapeHtml(formatDateTime(getExamSchedule(exam, "khoddam").startAt))} — ${escapeHtml(formatDateTime(getExamSchedule(exam, "khoddam").endAt))}`}
                 <br>إعداد خدام: ${exam.groupEnabled && exam.groupEnabled.e3dad === false ? "مغلق" : `${escapeHtml(formatDateTime(getExamSchedule(exam, "e3dad").startAt))} — ${escapeHtml(formatDateTime(getExamSchedule(exam, "e3dad").endAt))}`}
+                <br>لينك الامتحان: <span style="direction:ltr;unicode-bidi:embed;word-break:break-all;">${escapeHtml(examShareLink(exam.id))}</span>
+                <br><button type="button" class="btn-outline btn-sm copy-exam-link-btn">نسخ لينك الامتحان</button>
               </div>
             </div>
             <div class="flex-row">
@@ -2370,6 +2414,16 @@
             </div>
           </div>
         `;
+
+        row.querySelector(".copy-exam-link-btn").addEventListener("click", async () => {
+          const link = examShareLink(exam.id);
+          try {
+            await navigator.clipboard.writeText(link);
+            showAlert("تم نسخ لينك الامتحان.", "info");
+          } catch (e) {
+            window.prompt("انسخ لينك الامتحان:", link);
+          }
+        });
 
         row.querySelector(".edit-exam-btn").addEventListener("click", () => {
           el("editingExamId").value = exam.id;
