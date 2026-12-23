@@ -1341,13 +1341,72 @@
         const tB = b.submittedAt?.toDate ? b.submittedAt.toDate().getTime() : (b.submittedAtMs || Number.MAX_SAFE_INTEGER);
         return tA - tB;
       });
-      return sorted.slice(0, 3).map((s, idx) => ({
-        rank: idx + 1,
+      const top = sorted.slice(0, 3).map((s) => ({
         name: s.studentName || "طالب",
         score: Number(s.score) || 0,
         maxScore: Number(s.autoMaxScore ?? s.totalMaxScore ?? 0)
       }));
+      // ترتيب بالتعادل: نفس الدرجة = نفس المركز
+      return top.map((entry, idx) => {
+        let rank = idx + 1;
+        for (let i = idx - 1; i >= 0; i -= 1) {
+          if (top[i].score === entry.score) { rank = i + 1; break; }
+        }
+        return { ...entry, rank };
+      }).map((entry, idx, arr) => ({
+        ...entry,
+        tied: arr.some((other, i) => i !== idx && other.score === entry.score)
+      }));
     }
+
+
+    // ===== PWA (للأدمن فقط) =====
+    let deferredInstallPrompt = null;
+
+    function ensureAdminInstallButton() {
+      if (document.getElementById("adminInstallAppBtn")) return;
+      const adminSection = el("adminSection");
+      if (!adminSection) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "adminInstallAppBtn";
+      btn.className = "btn-outline btn-sm";
+      btn.textContent = "ثبّت التطبيق على الجهاز";
+      btn.style.display = "none";
+      btn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+        btn.style.display = "none";
+      });
+      adminSection.insertBefore(btn, adminSection.firstChild);
+    }
+
+    function setupAdminPwa() {
+      ensureAdminInstallButton();
+      if (!document.querySelector('link[rel="manifest"]')) {
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = "./manifest.json";
+        document.head.appendChild(link);
+        const appleIcon = document.createElement("link");
+        appleIcon.rel = "apple-touch-icon";
+        appleIcon.href = "./icon-192.png";
+        document.head.appendChild(appleIcon);
+      }
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch((e) => console.warn("SW register failed:", e));
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      if (!isAdminLoggedIn) return;
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("adminInstallAppBtn");
+      if (btn) btn.style.display = "inline-flex";
+    });
 
     function switchView() {
       el("welcomeSection").classList.add("hidden");
@@ -1357,6 +1416,7 @@
 
       if (isAdminLoggedIn) {
         el("adminSection").classList.remove("hidden");
+        setupAdminPwa();
         loadAdminData();
       } else if (currentStudent && currentRole) {
         el("studentSection").classList.remove("hidden");
@@ -1595,7 +1655,15 @@
 
       const sortedTop = [...(lb.topThree || [])]
         .sort((a, b) => (Number(a.rank) || 99) - (Number(b.rank) || 99))
-        .slice(0, 3);
+        .slice(0, 3)
+        .map((entry, idx, arr) => {
+          let rank = idx + 1;
+          for (let i = idx - 1; i >= 0; i -= 1) {
+            if ((Number(arr[i].score) || 0) === (Number(entry.score) || 0)) { rank = i + 1; break; }
+          }
+          const tied = arr.some((other, i) => i !== idx && (Number(other.score) || 0) === (Number(entry.score) || 0));
+          return { ...entry, rank, tied };
+        });
 
       lbList.innerHTML = sortedTop.map((entry, idx) => {
         const rankNum = Number(entry.rank) || (idx + 1);
@@ -1605,7 +1673,7 @@
         return `
           <div class="podium-item rank-${rankNum}">
             <div class="podium-medal">${medal}</div>
-            <div class="podium-rank-label">${rankLabel}</div>
+            <div class="podium-rank-label">${rankLabel}${entry.tied ? ' <span class="badge badge-upcoming">مكرر</span>' : ""}</div>
             <div class="podium-name">${escapeHtml(entry.name)}</div>
             <div class="podium-score">الدرجة النهائية: ${entry.score ?? 0}${maxPart}</div>
           </div>
@@ -2315,7 +2383,7 @@
             <tbody>
               ${top3.map((t) => `
                 <tr>
-                  <td><strong>${medals[t.rank - 1] || "🏅"} المركز ${t.rank}</strong></td>
+                  <td><strong>${medals[t.rank - 1] || "🏅"} المركز ${t.rank}</strong>${t.tied ? ' <span class="badge badge-upcoming">مكرر</span>' : ""}</td>
                   <td>${escapeHtml(t.name)}</td>
                   <td><strong>${t.score}</strong> / ${t.maxScore}</td>
                 </tr>
