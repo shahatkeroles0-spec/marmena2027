@@ -1167,6 +1167,106 @@
       return name.trim().replace(/\s+/g, " ").toLowerCase();
     }
 
+
+    // ===== قفل الجهاز: كل جهاز يدخل الامتحان مرة واحدة =====
+    const DEVICE_ID_KEY = "marathon_device_id";
+
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem(DEVICE_ID_KEY);
+        if (!id) {
+          id = "dev-" + ((window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        }
+        return id;
+      } catch (e) {
+        if (!window.__marathonDeviceId) {
+          window.__marathonDeviceId = "mem-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+        }
+        return window.__marathonDeviceId;
+      }
+    }
+
+    function deviceLockDocId(examId) {
+      return examId + "__" + getDeviceId();
+    }
+
+    async function isExamLockedOnThisDevice(examId) {
+      try {
+        const snap = await getDoc(doc(db, "examDeviceLocks", deviceLockDocId(examId)));
+        return snap.exists();
+      } catch (e) {
+        console.warn("Device lock check failed:", e);
+        return false;
+      }
+    }
+
+    async function lockExamOnThisDevice(exam) {
+      try {
+        await setDoc(doc(db, "examDeviceLocks", deviceLockDocId(exam.id)), {
+          examId: exam.id,
+          deviceId: getDeviceId(),
+          studentName: currentStudent,
+          studentKey: currentRole + "__" + normalizeStudentKey(currentStudent),
+          group: currentRole,
+          lockedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Device lock write failed:", e);
+      }
+    }
+
+    async function startExamForDevice(exam) {
+      if (await isExamLockedOnThisDevice(exam.id)) {
+        showAlert("انت قدّمت الامتحان ده من الجهاز ده قبل كده.", "error");
+        return;
+      }
+      await lockExamOnThisDevice(exam);
+      startExam(exam);
+    }
+
+    // ===== لينك امتحان مباشر: ?exam=<examId> =====
+    const TARGET_EXAM_ID = new URLSearchParams(location.search).get("exam") || "";
+    let targetExamHandled = false;
+
+    function examShareLink(examId) {
+      return location.origin + location.pathname + "?exam=" + encodeURIComponent(examId);
+    }
+
+    async function handleTargetExam(exams, mySubs, lockedExamIds) {
+      if (!TARGET_EXAM_ID || targetExamHandled) return;
+      targetExamHandled = true;
+      const listEl = el("studentExamsList");
+      const exam = exams.find((e) => e.id === TARGET_EXAM_ID);
+      if (!exam) {
+        const msg = "الامتحان المطلوب غير موجود أو غير متاح لاجتماعك. اختار امتحان من القائمة.";
+        showAlert(msg, "error");
+        if (listEl) {
+          const p = document.createElement("p");
+          p.className = "alert alert-error";
+          p.textContent = msg;
+          listEl.prepend(p);
+        }
+        return;
+      }
+      if (mySubs[exam.id]) {
+        showAlert("انت قدّمت الامتحان ده قبل كده.", "info");
+        return;
+      }
+      if (lockedExamIds.has(exam.id)) {
+        showAlert("انت قدّمت الامتحان ده من الجهاز ده قبل كده.", "error");
+        return;
+      }
+      const st = getExamStatus(exam, currentRole);
+      if (!st.canTake) {
+        showAlert(st.reason || "الامتحان غير متاح الآن.", "error");
+        return;
+      }
+      await startExamForDevice(exam);
+    }
+
     function formatDateTime(ts) {
       if (!ts) return "غير محدد";
       const d = ts.toDate ? ts.toDate() : new Date(ts);
@@ -1241,13 +1341,72 @@
         const tB = b.submittedAt?.toDate ? b.submittedAt.toDate().getTime() : (b.submittedAtMs || Number.MAX_SAFE_INTEGER);
         return tA - tB;
       });
-      return sorted.slice(0, 3).map((s, idx) => ({
-        rank: idx + 1,
+      const top = sorted.slice(0, 3).map((s) => ({
         name: s.studentName || "طالب",
         score: Number(s.score) || 0,
         maxScore: Number(s.autoMaxScore ?? s.totalMaxScore ?? 0)
       }));
+      // ترتيب بالتعادل: نفس الدرجة = نفس المركز
+      return top.map((entry, idx) => {
+        let rank = idx + 1;
+        for (let i = idx - 1; i >= 0; i -= 1) {
+          if (top[i].score === entry.score) { rank = i + 1; break; }
+        }
+        return { ...entry, rank };
+      }).map((entry, idx, arr) => ({
+        ...entry,
+        tied: arr.some((other, i) => i !== idx && other.score === entry.score)
+      }));
     }
+
+
+    // ===== PWA (للأدمن فقط) =====
+    let deferredInstallPrompt = null;
+
+    function ensureAdminInstallButton() {
+      if (document.getElementById("adminInstallAppBtn")) return;
+      const adminSection = el("adminSection");
+      if (!adminSection) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "adminInstallAppBtn";
+      btn.className = "btn-outline btn-sm";
+      btn.textContent = "ثبّت التطبيق على الجهاز";
+      btn.style.display = "none";
+      btn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+        btn.style.display = "none";
+      });
+      adminSection.insertBefore(btn, adminSection.firstChild);
+    }
+
+    function setupAdminPwa() {
+      ensureAdminInstallButton();
+      if (!document.querySelector('link[rel="manifest"]')) {
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = "./manifest.json";
+        document.head.appendChild(link);
+        const appleIcon = document.createElement("link");
+        appleIcon.rel = "apple-touch-icon";
+        appleIcon.href = "./icon-192.png";
+        document.head.appendChild(appleIcon);
+      }
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch((e) => console.warn("SW register failed:", e));
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      if (!isAdminLoggedIn) return;
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("adminInstallAppBtn");
+      if (btn) btn.style.display = "inline-flex";
+    });
 
     function switchView() {
       el("welcomeSection").classList.add("hidden");
@@ -1257,6 +1416,7 @@
 
       if (isAdminLoggedIn) {
         el("adminSection").classList.remove("hidden");
+        setupAdminPwa();
         loadAdminData();
       } else if (currentStudent && currentRole) {
         el("studentSection").classList.remove("hidden");
@@ -1495,7 +1655,15 @@
 
       const sortedTop = [...(lb.topThree || [])]
         .sort((a, b) => (Number(a.rank) || 99) - (Number(b.rank) || 99))
-        .slice(0, 3);
+        .slice(0, 3)
+        .map((entry, idx, arr) => {
+          let rank = idx + 1;
+          for (let i = idx - 1; i >= 0; i -= 1) {
+            if ((Number(arr[i].score) || 0) === (Number(entry.score) || 0)) { rank = i + 1; break; }
+          }
+          const tied = arr.some((other, i) => i !== idx && (Number(other.score) || 0) === (Number(entry.score) || 0));
+          return { ...entry, rank, tied };
+        });
 
       lbList.innerHTML = sortedTop.map((entry, idx) => {
         const rankNum = Number(entry.rank) || (idx + 1);
@@ -1505,7 +1673,7 @@
         return `
           <div class="podium-item rank-${rankNum}">
             <div class="podium-medal">${medal}</div>
-            <div class="podium-rank-label">${rankLabel}</div>
+            <div class="podium-rank-label">${rankLabel}${entry.tied ? ' <span class="badge badge-upcoming">مكرر</span>' : ""}</div>
             <div class="podium-name">${escapeHtml(entry.name)}</div>
             <div class="podium-score">الدرجة النهائية: ${entry.score ?? 0}${maxPart}</div>
           </div>
@@ -1539,8 +1707,20 @@
           mySubs[d.data().examId] = { id: d.id, ...d.data() };
         });
 
+        let lockedExamIds = new Set();
+        try {
+          const lockSnap = await getDocs(query(collection(db, "examDeviceLocks"), where("deviceId", "==", getDeviceId())));
+          lockSnap.docs.forEach((d) => {
+            const v = d.data();
+            if (v && v.examId) lockedExamIds.add(v.examId);
+          });
+        } catch (e) {
+          console.warn("Device lock list failed:", e);
+        }
+
         if (!exams.length) {
           listEl.innerHTML = `<p class="muted">لا توجد امتحانات مضافة لقسم (${escapeHtml(getGroupArabicName(currentRole))}) حتى الآن.</p>`;
+          handleTargetExam(exams, mySubs, lockedExamIds);
           return;
         }
 
@@ -1555,6 +1735,7 @@
           div.className = "exam-item";
 
           let actionHtml = "";
+          const deviceLocked = lockedExamIds.has(exam.id);
           if (existingSub) {
             actionHtml = existingSub.deleted === true
               ? `<span class="badge badge-done">تم التسليم — النتيجة غير معروضة</span>`
@@ -1562,6 +1743,8 @@
                 <span class="badge badge-done">تم التسليم</span>
                 <button type="button" class="btn-outline btn-sm view-sub-btn">عرض النتيجة / الحالة</button>
               `;
+          } else if (deviceLocked) {
+            actionHtml = `<span class="badge badge-closed">تم الدخول من الجهاز ده</span>`;
           } else if (st.canTake) {
             actionHtml = `<button type="button" class="btn-primary btn-sm start-exam-btn">بدء الامتحان</button>`;
           } else {
@@ -1591,7 +1774,7 @@
 
           const startBtn = div.querySelector(".start-exam-btn");
           if (startBtn) {
-            startBtn.addEventListener("click", () => startExam(exam));
+            startBtn.addEventListener("click", () => startExamForDevice(exam));
           }
 
           const viewBtn = div.querySelector(".view-sub-btn");
@@ -1601,6 +1784,7 @@
 
           listEl.appendChild(div);
         });
+        handleTargetExam(exams, mySubs, lockedExamIds);
       } catch (err) {
         console.error(err);
         listEl.innerHTML = `<p class="alert alert-error">حدث خطأ أثناء تحميل الامتحانات. تأكد من قواعد Firestore.</p>`;
@@ -2199,7 +2383,7 @@
             <tbody>
               ${top3.map((t) => `
                 <tr>
-                  <td><strong>${medals[t.rank - 1] || "🏅"} المركز ${t.rank}</strong></td>
+                  <td><strong>${medals[t.rank - 1] || "🏅"} المركز ${t.rank}</strong>${t.tied ? ' <span class="badge badge-upcoming">مكرر</span>' : ""}</td>
                   <td>${escapeHtml(t.name)}</td>
                   <td><strong>${t.score}</strong> / ${t.maxScore}</td>
                 </tr>
@@ -2288,6 +2472,8 @@
                 المدة: ${durationText} • الأسئلة: ${(exam.questions || []).length}
                 <br>الخدام: ${exam.groupEnabled && exam.groupEnabled.khoddam === false ? "مغلق" : `${escapeHtml(formatDateTime(getExamSchedule(exam, "khoddam").startAt))} — ${escapeHtml(formatDateTime(getExamSchedule(exam, "khoddam").endAt))}`}
                 <br>إعداد خدام: ${exam.groupEnabled && exam.groupEnabled.e3dad === false ? "مغلق" : `${escapeHtml(formatDateTime(getExamSchedule(exam, "e3dad").startAt))} — ${escapeHtml(formatDateTime(getExamSchedule(exam, "e3dad").endAt))}`}
+                <br>لينك الامتحان: <span style="direction:ltr;unicode-bidi:embed;word-break:break-all;">${escapeHtml(examShareLink(exam.id))}</span>
+                <br><button type="button" class="btn-outline btn-sm copy-exam-link-btn">نسخ لينك الامتحان</button>
               </div>
             </div>
             <div class="flex-row">
@@ -2296,6 +2482,16 @@
             </div>
           </div>
         `;
+
+        row.querySelector(".copy-exam-link-btn").addEventListener("click", async () => {
+          const link = examShareLink(exam.id);
+          try {
+            await navigator.clipboard.writeText(link);
+            showAlert("تم نسخ لينك الامتحان.", "info");
+          } catch (e) {
+            window.prompt("انسخ لينك الامتحان:", link);
+          }
+        });
 
         row.querySelector(".edit-exam-btn").addEventListener("click", () => {
           el("editingExamId").value = exam.id;
